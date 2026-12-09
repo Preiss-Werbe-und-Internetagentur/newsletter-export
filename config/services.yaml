@@ -1,0 +1,9 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Must be public: Contao resolves BE_MOD "key" callbacks via System::importStatic(),
+    # which only finds public services in the container.
+    PreissWa\NewsletterExportBundle\Backend\RecipientExport:
+        public: true

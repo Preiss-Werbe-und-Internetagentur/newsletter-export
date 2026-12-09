@@ -1,38 +1,30 @@
 <?php
 
-namespace PWI\ContaoNewsletterExportBundle\ContaoManager;
+declare(strict_types=1);
+
+/*
+ * Newsletter export – CSV export button for newsletter recipients.
+ *
+ * @author    Lionel Maccaud
+ * @license   LGPL-3.0-or-later
+ */
+
+namespace PreissWa\NewsletterExportBundle\ContaoManager;
 
 use Contao\CoreBundle\ContaoCoreBundle;
-use Contao\NewsletterBundle\ContaoNewsletterBundle;
 use Contao\ManagerPlugin\Bundle\BundlePluginInterface;
 use Contao\ManagerPlugin\Bundle\Config\BundleConfig;
 use Contao\ManagerPlugin\Bundle\Parser\ParserInterface;
-use Contao\ManagerPlugin\Routing\RoutingPluginInterface;
-use Symfony\Component\Config\Loader\LoaderResolverInterface;
-use Symfony\Component\HttpKernel\KernelInterface;
-use PWI\ContaoNewsletterExportBundle\ContaoNewsletterExportBundle;
+use Contao\NewsletterBundle\ContaoNewsletterBundle;
+use PreissWa\NewsletterExportBundle\PreissWaNewsletterExportBundle;
 
-class Plugin implements BundlePluginInterface, RoutingPluginInterface
+class Plugin implements BundlePluginInterface
 {
-
     public function getBundles(ParserInterface $parser): array
     {
-
         return [
-            BundleConfig::create(ContaoNewsletterExportBundle::class)
-                ->setReplace(['contao-newsletter-export-bundle'])
-                ->setLoadAfter([
-                    ContaoCoreBundle::class,
-                    ContaoNewsletterBundle::class
-                ])
+            BundleConfig::create(PreissWaNewsletterExportBundle::class)
+                ->setLoadAfter([ContaoCoreBundle::class, ContaoNewsletterBundle::class]),
         ];
-    }
-
-    public function getRouteCollection(LoaderResolverInterface $resolver, KernelInterface $kernel)
-    {
-
-        return $resolver
-            ->resolve(__DIR__ . '/../Resources/config/routing.yml')
-            ->load(__DIR__ . '/../Resources/config/routing.yml');
     }
 }
