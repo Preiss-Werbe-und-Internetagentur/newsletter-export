@@ -20,10 +20,10 @@
     }
   },
   "require": {
-    "php": "^8.2",
+    "php": "^8.3",
     "contao/core-bundle": "5.3.*",
     "contao/newsletter-bundle": "5.3.*",
-    "phpoffice/phpspreadsheet": "^4.4"
+    "phpoffice/phpspreadsheet": "^5.13"
   },
   "extra": {
     "contao-manager-plugin": "PWI\\ContaoNewsletterExportBundle\\ContaoManager\\Plugin"

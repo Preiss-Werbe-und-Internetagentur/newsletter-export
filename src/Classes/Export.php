@@ -4,11 +4,15 @@ namespace PWI\ContaoNewsletterExportBundle\Classes;
 
 use Contao\BackendUser;
 use Contao\Config;
+use Contao\CoreBundle\Exception\ResponseException;
 use Contao\Database;
 use Contao\Input;
 use Contao\System;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Export
 {
@@ -53,7 +57,7 @@ class Export
         $objSpreadsheet->getProperties()
             ->setTitle('Newsletter-Export')
             ->setCreator('Contao CMS')
-            ->setLastModifiedBy(BackendUser::getInstance()->email);
+            ->setLastModifiedBy((string) BackendUser::getInstance()->email);
 
         $objSheet = $objSpreadsheet->getActiveSheet();
 
@@ -61,26 +65,33 @@ class Export
         $arrFields = \array_keys(($arrExport[0] ?? []));
 
         foreach ($arrFields as $numCols => $strField) {
-            $objSheet->setCellValue([$numCols + 1, $numRows], $strField);
+            $objSheet->setCellValueExplicit([$numCols + 1, $numRows], (string) $strField, DataType::TYPE_STRING);
         }
 
         $numRows++;
         foreach ($arrExport as $arrMember) {
             $numCols = 1;
             foreach ($arrMember as $strValue) {
-                $objSheet->setCellValue([$numCols, $numRows], $strValue);
+                $objSheet->setCellValueExplicit([$numCols, $numRows], (string) $strValue, DataType::TYPE_STRING);
                 $numCols++;
             }
             $numRows++;
         }
 
-        \header('Content-Disposition: attachment;filename="export-' . \date('Y_m_d_Hi'). '-' . \uniqid() . '.csv"');
-        \header('Cache-Control: max-age=0');
-        \header('Content-Type: application/vnd.ms-excel');
-
         $objCsv = new Csv($objSpreadsheet);
         $objCsv->setDelimiter(';');
         $objCsv->setEnclosure('"');
-        $objCsv->save('php://output');
+        $objCsv->setUseBOM(true);
+
+        $strFilename = 'export-' . \date('Y_m_d_Hi') . '-' . \uniqid() . '.csv';
+
+        $objResponse = new StreamedResponse(static function () use ($objCsv): void {
+            $objCsv->save('php://output');
+        });
+        $objResponse->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $objResponse->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $strFilename));
+        $objResponse->headers->set('Cache-Control', 'max-age=0');
+
+        throw new ResponseException($objResponse);
     }
 }
